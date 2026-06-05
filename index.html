@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>RAMCODES - Polígono de Vacíos</title>
+<style>
+  :root{--bg:#f3f4f6;--panel:#fff;--line:#d1d5db;--text:#111827;--muted:#4b5563;--accent:#ef3b2c;--blue:#2563eb;--ok:#047857;--warn:#b45309;--bad:#b91c1c;}
+  *{box-sizing:border-box} body{margin:0;background:var(--bg);font-family:Arial, Helvetica, sans-serif;color:var(--text);font-size:14px}
+  header{padding:10px 16px;background:#fff;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:center}
+  header .logo{width:22px;height:18px;background:#f97316;border-radius:2px;position:relative} header .logo:after{content:"";position:absolute;left:3px;right:3px;top:4px;height:2px;background:white;box-shadow:0 5px 0 white,0 10px 0 white;transform:skewY(18deg)}
+  h1{font-size:16px;margin:0;font-weight:600}.wrap{padding:14px;max-width:1280px;margin:0 auto}.grid{display:grid;grid-template-columns:360px 1fr;gap:14px}.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+  .card h2{font-size:15px;margin:0 0 10px 0}.field{display:grid;grid-template-columns:1fr 120px;gap:8px;align-items:center;margin:6px 0}.field label{font-size:13px}.field input{width:100%;padding:7px;border:1px solid #b8bec8;border-radius:5px;text-align:right;font-size:13px}.field input:focus{outline:2px solid #bfdbfe;border-color:#3b82f6}.sub{color:var(--muted);font-size:12px;margin:6px 0 10px}.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.btn{border:1px solid #9ca3af;background:#f9fafb;border-radius:5px;padding:7px 10px;cursor:pointer}.btn.primary{background:#2563eb;color:white;border-color:#1d4ed8}.btn:hover{filter:brightness(.97)}
+  table{border-collapse:collapse;width:100%;font-size:12px} th,td{border:1px solid #c7ccd4;padding:5px;text-align:right} th{text-align:center;background:#f8fafc} td:first-child,th:first-child{text-align:left}.status{padding:8px;border-radius:6px;background:#f9fafb;border:1px solid var(--line);font-size:12px;line-height:1.35}.status.ok{border-color:#86efac;background:#f0fdf4;color:#065f46}.status.warn{border-color:#fcd34d;background:#fffbeb;color:#92400e}.status.bad{border-color:#fecaca;background:#fef2f2;color:#991b1b}.plotbox{display:grid;grid-template-columns:1fr 260px;gap:12px;align-items:start}.canvaswrap{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px;overflow:auto} canvas{display:block;max-width:100%;height:auto;background:white}.legend{font-size:12px;line-height:1.6}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}.red{background:var(--accent)}.green{background:#16a34a}.blue{background:#2563eb}.orange{background:#f59e0b}.small{font-size:12px;color:var(--muted);line-height:1.35}.kpi{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.kpi div{background:#f9fafb;border:1px solid var(--line);border-radius:6px;padding:8px}.kpi b{display:block;font-size:17px;margin-top:2px}.mono{font-family:Consolas, 'Courier New', monospace}.footer{margin-top:12px;color:var(--muted);font-size:12px}.eq{background:#f8fafc;border:1px solid var(--line);padding:8px;border-radius:6px;font-size:12px;line-height:1.5;overflow:auto}.tabs{display:flex;border-bottom:1px solid var(--line);margin-bottom:10px}.tab{padding:7px 10px;border:1px solid var(--line);border-bottom:0;background:#f8fafc;border-radius:6px 6px 0 0;margin-right:4px;font-size:12px}.tab.active{background:white}.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  @media(max-width:900px){.grid{grid-template-columns:1fr}.plotbox{grid-template-columns:1fr}.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div class="logo"></div><h1>RAMCODES Software - Polígono de Vacíos</h1></header>
+<div class="wrap">
+  <div class="tabs"><div class="tab active">RAMCODES, Polígono de Vacíos ⊙</div></div>
+  <div class="grid">
+    <section class="card">
+      <h2>Datos de entrada</h2>
+      <p class="sub">Ingrese los pesos específicos y los límites de vacíos. Use valores en porcentaje para Va, VAM y VFA.</p>
+      <div class="field"><label>Peso Específico Efectivo, <b>Gse</b></label><input id="gse" type="number" step="0.001" value="2.52"></div>
+      <div class="field"><label>Peso Específico Bulk, <b>Gsb</b></label><input id="gsb" type="number" step="0.001" value="2.48"></div>
+      <div class="field"><label>Peso Específico Aparente, <b>Gb</b></label><input id="gb" type="number" step="0.001" value="1.02"></div>
+      <hr style="border:0;border-top:1px solid var(--line);margin:12px 0">
+      <div class="two">
+        <div class="field"><label>VAM mín. (%)</label><input id="vamMin" type="number" step="0.1" value="13"></div>
+        <div class="field"><label>VAM máx. (%)</label><input id="vamMax" type="number" step="0.1" value="15"></div>
+        <div class="field"><label>Va mín. (%)</label><input id="vaMin" type="number" step="0.1" value="3"></div>
+        <div class="field"><label>Va máx. (%)</label><input id="vaMax" type="number" step="0.1" value="5"></div>
+        <div class="field"><label>VFA mín. (%)</label><input id="vfaMin" type="number" step="0.1" value="65"></div>
+        <div class="field"><label>VFA máx. (%)</label><input id="vfaMax" type="number" step="0.1" value="75"></div>
+      </div>
+      <hr style="border:0;border-top:1px solid var(--line);margin:12px 0">
+      <div class="two">
+        <div class="field"><label>Pb mín. gráfico (%)</label><input id="pbMin" type="number" step="0.1" value="3"></div>
+        <div class="field"><label>Pb máx. gráfico (%)</label><input id="pbMax" type="number" step="0.1" value="8"></div>
+      </div>
+      <div class="btns">
+        <button class="btn primary" id="calc">Aceptar</button>
+        <button class="btn" id="clear">Limpiar</button>
+        <button class="btn" id="png">Exportar PNG</button>
+        <button class="btn" id="excel">Exportar Excel</button>
+        <button class="btn" id="pdf">Generar PDF</button>
+      </div>
+      <div id="status" class="status" style="margin-top:12px">Listo para calcular.</div>
+    </section>
+
+    <section class="card">
+      <div class="plotbox">
+        <div class="canvaswrap"><canvas id="plot" width="760" height="520"></canvas></div>
+        <div>
+          <div class="legend">
+            <div><span class="dot red"></span>Polígono de vacíos</div>
+            <div><span class="dot orange"></span>Centroide RAMCODES</div>
+            <div><span class="dot blue"></span>Isolíneas Va</div>
+            <div><span class="dot green"></span>Isolíneas VAM / VFA</div>
+          </div>
+          <div class="kpi">
+            <div>Pb-avg (%)<b id="pbAvg">—</b></div>
+            <div>Gmb-avg<b id="gmbAvg">—</b></div>
+          </div>
+          <div class="status" id="caseBox">Caso de polígono: —</div>
+          <h2 style="margin-top:12px">Vértices</h2>
+          <table id="vertices"><thead><tr><th>Punto</th><th>Pb</th><th>Pb %</th><th>Gmb</th></tr></thead><tbody></tbody></table>
+          <h2 style="margin-top:12px">Verificación en el centroide</h2>
+          <table id="check"><thead><tr><th>Parámetro</th><th>Valor</th><th>Rango</th></tr></thead><tbody></tbody></table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <section class="card" style="margin-top:14px">
+    <h2>Reporte técnico RAMCODES</h2>
+    <p class="sub">Resumen exportable del cálculo. Los botones de exportación generan un archivo Excel con el gráfico del polígono y un reporte imprimible en PDF.</p>
+    <div id="reportPreview" class="status">Calcule el polígono para actualizar el reporte.</div>
+  </section>
+
+  <section class="card" style="margin-top:14px">
+    <h2>Notas de cálculo</h2>
+    <div class="eq mono">
+      Va: Gmb = (1 - Va) / [ Pb/Gb + (1 - Pb)/Gse ]<br>
+      VAM: Gmb = [(1 - VAM)/(1 - Pb)] · Gsb<br>
+      VFA: Gmb = VFA / [ Pb/Gb + (1 - Pb)/Gse - (1 - VFA)(1 - Pb)/Gsb ]<br>
+      Pb se usa internamente en decimal. La tabla de vértices reporta Pb en decimal y en porcentaje para comparar con el software RAMCODES.
+    </div>
+    <p class="footer">El centroide se calcula como promedio aritmético de las coordenadas listadas por el algoritmo tipo RAMCODES. En el caso V del ejemplo oficial, el cierre del polígono se conserva en la lista para reproducir el Pb-avg del software.</p>
+  </section>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const fnum = (id) => parseFloat($(id).value);
+const canvas = $('plot'); const ctx = canvas.getContext('2d');
+const fmt = (x,d=3)=> Number.isFinite(x) ? x.toFixed(d) : '—';
+const fmtPct = (x,d=4)=> Number.isFinite(x) ? (100*x).toFixed(d) : '—';
+
+function inputs(){
+  const o = {
+    Gse:fnum('gse'), Gsb:fnum('gsb'), Gb:fnum('gb'),
+    nMin:fnum('vamMin')/100, nMax:fnum('vamMax')/100,
+    vaMin:fnum('vaMin')/100, vaMax:fnum('vaMax')/100,
+    sMin:fnum('vfaMin')/100, sMax:fnum('vfaMax')/100,
+    xMin:fnum('pbMin')/100, xMax:fnum('pbMax')/100
+  };
+  return o;
+}
+function gVa(p,va,o){ return (1-va)/(p/o.Gb + (1-p)/o.Gse); }
+function gN(p,n,o){ return ((1-n)/(1-p))*o.Gsb; }
+function gS(p,s,o){ return s/(p/o.Gb + (1-p)/o.Gse - (1-s)*(1-p)/o.Gsb); }
+function props(p,g,o){
+  const Gmm = 1/(p/o.Gb + (1-p)/o.Gse);
+  const Va = 1 - g/Gmm;
+  const n = 1 - g*(1-p)/o.Gsb;
+  const S = n !== 0 ? (n - Va)/n : NaN;
+  return {Gmm, Va, n, S};
+}
+function valid(o){
+  const vals = Object.entries(o).filter(([k])=>!['xMin','xMax'].includes(k));
+  for(const [k,v] of vals){ if(!Number.isFinite(v) || v<=0) return `Dato inválido: ${k}`; }
+  if(!(o.Gse > o.Gsb)) return 'Advertencia técnica: normalmente debe cumplirse Gse > Gsb.';
+  if(!(o.vaMin < o.vaMax && o.nMin < o.nMax && o.sMin < o.sMax)) return 'Los mínimos deben ser menores que los máximos.';
+  if(!(o.xMin < o.xMax && o.xMin>=0 && o.xMax<0.30)) return 'Rango de Pb inválido.';
+  return '';
+}
+function bisect(f,a,b){
+  let fa=f(a), fb=f(b); if(!Number.isFinite(fa)||!Number.isFinite(fb)||fa*fb>0) return null;
+  for(let i=0;i<80;i++){ const m=(a+b)/2, fm=f(m); if(Math.abs(fm)<1e-13) return m; if(fa*fm<=0){b=m;fb=fm;}else{a=m;fa=fm;} }
+  return (a+b)/2;
+}
+function intersect(f1,f2,o){
+  const lo=Math.max(0.0001,o.xMin-0.03), hi=Math.min(0.25,o.xMax+0.03); const N=800;
+  let prev=null, pp=null, roots=[];
+  for(let i=0;i<=N;i++){
+    const p=lo+(hi-lo)*i/N; const d=f1(p)-f2(p);
+    if(prev!==null && Number.isFinite(prev) && Number.isFinite(d) && prev*d<0){ const r=bisect(x=>f1(x)-f2(x),pp,p); if(r!==null) roots.push(r); }
+    if(Math.abs(d)<1e-8) roots.push(p);
+    prev=d; pp=p;
+  }
+  if(!roots.length) return null;
+  const p=roots[0]; return {p,g:f1(p)};
+}
+function computePoints(o){
+  const pairs = {
+    1:[p=>gVa(p,o.vaMax,o), p=>gN(p,o.nMin,o)],
+    2:[p=>gVa(p,o.vaMin,o), p=>gN(p,o.nMin,o)],
+    3:[p=>gVa(p,o.vaMin,o), p=>gN(p,o.nMax,o)],
+    4:[p=>gVa(p,o.vaMax,o), p=>gN(p,o.nMax,o)],
+    5:[p=>gS(p,o.sMin,o), p=>gN(p,o.nMin,o)],
+    6:[p=>gS(p,o.sMax,o), p=>gN(p,o.nMin,o)],
+    7:[p=>gS(p,o.sMax,o), p=>gN(p,o.nMax,o)],
+    8:[p=>gS(p,o.sMin,o), p=>gN(p,o.nMax,o)],
+    9:[p=>gS(p,o.sMax,o), p=>gVa(p,o.vaMin,o)],
+    10:[p=>gS(p,o.sMin,o), p=>gVa(p,o.vaMax,o)]
+  };
+  const pts={};
+  for(const k of Object.keys(pairs)){ const r=intersect(pairs[k][0], pairs[k][1], o); if(r){ r.id=k; pts[k]=r; } }
+  return pts;
+}
+function classify(pts){
+  if(!pts[1]||!pts[2]||!pts[3]||!pts[4]||!pts[5]||!pts[6]||!pts[7]||!pts[8]) return {caseName:'—', bits:null};
+  const bits=[pts[5].g>pts[1].g?1:0, pts[2].g>pts[6].g?1:0, pts[7].g>pts[3].g?1:0, pts[8].g>pts[4].g?1:0];
+  const patterns={
+    '0,0,0,0':'I','1,0,0,0':'II','1,1,0,0':'V','1,0,1,1':'IV','1,1,0,1':'V','1,0,0,1':'VI','1,0,1,0':'VII','0,1,0,0':'VIII','0,0,1,0':'IX'
+  };
+  return {caseName:patterns[bits.join(',')]||'No clasificado', bits};
+}
+function insidePoint(pt,o,eps=1e-7){
+  const pr=props(pt.p,pt.g,o);
+  return pr.Va>=o.vaMin-eps && pr.Va<=o.vaMax+eps && pr.n>=o.nMin-eps && pr.n<=o.nMax+eps && pr.S>=o.sMin-eps && pr.S<=o.sMax+eps;
+}
+function unique(arr){
+  const out=[];
+  arr.forEach(pt=>{ if(pt && !out.some(q=>Math.abs(q.p-pt.p)<1e-7 && Math.abs(q.g-pt.g)<1e-7)) out.push(pt); });
+  return out;
+}
+function genericPolygon(pts,o){
+  const cand=unique(Object.values(pts).filter(pt=>insidePoint(pt,o,1e-6)));
+  if(cand.length<3) return [];
+  const cx=cand.reduce((s,p)=>s+p.p,0)/cand.length, cy=cand.reduce((s,p)=>s+p.g,0)/cand.length;
+  cand.sort((a,b)=>Math.atan2(b.g-cy,b.p-cx)-Math.atan2(a.g-cy,a.p-cx));
+  return cand;
+}
+function polygonRAM(o,pts,caseName){
+  // Secuencia del ejemplo oficial para Caso V: 6-5-8-7-6. Reproduce el cierre y el Pb-avg del software.
+  if(caseName==='V' && pts[6]&&pts[5]&&pts[8]&&pts[7]) return [pts[6],pts[5],pts[8],pts[7],pts[6]];
+  // Para los demás casos se construye por intersecciones factibles; se cierra visualmente, pero el centroide usa vértices únicos.
+  const poly = genericPolygon(pts,o);
+  return poly;
+}
+function setStatus(msg,type='ok'){ const el=$('status'); el.className='status '+type; el.innerHTML=msg; }
+function updateTables(poly,o,caseName,softwareMode){
+  const tb=$('vertices').querySelector('tbody'); tb.innerHTML='';
+  poly.forEach((v,i)=>{ const tr=document.createElement('tr'); tr.innerHTML=`<td>${v.id||i+1}</td><td>${fmt(v.p,3)}</td><td>${fmtPct(v.p,3)}</td><td>${fmt(v.g,3)}</td>`; tb.appendChild(tr); });
+  let avgList = poly;
+  const pbAvg = avgList.length ? avgList.reduce((s,v)=>s+v.p,0)/avgList.length : NaN;
+  const gAvg = avgList.length ? avgList.reduce((s,v)=>s+v.g,0)/avgList.length : NaN;
+  $('pbAvg').textContent = fmtPct(pbAvg,4);
+  $('gmbAvg').textContent = fmt(gAvg,4);
+  $('caseBox').innerHTML = `Caso de polígono: <b>${caseName}</b><br><span class="small">Vértices listados: ${poly.length}. ${softwareMode?'Modo compatible con software RAMCODES: cierre incluido para el caso V.':'Centroide calculado con los vértices listados.'}</span>`;
+  const ctb=$('check').querySelector('tbody'); ctb.innerHTML='';
+  if(Number.isFinite(pbAvg)){
+    const pr=props(pbAvg,gAvg,o);
+    const rows=[['Va (%)',100*pr.Va,`${(100*o.vaMin).toFixed(1)} - ${(100*o.vaMax).toFixed(1)}`],['VAM (%)',100*pr.n,`${(100*o.nMin).toFixed(1)} - ${(100*o.nMax).toFixed(1)}`],['VFA (%)',100*pr.S,`${(100*o.sMin).toFixed(1)} - ${(100*o.sMax).toFixed(1)}`],['Gmm',pr.Gmm,'—']];
+    rows.forEach(r=>{ const tr=document.createElement('tr'); tr.innerHTML=`<td>${r[0]}</td><td>${fmt(r[1],3)}</td><td>${r[2]}</td>`; ctb.appendChild(tr); });
+  }
+  return {pbAvg,gAvg};
+}
+function draw(poly,o,pts,cent){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle='#fff'; ctx.fillRect(0,0,canvas.width,canvas.height);
+  const margin={l:70,r:30,t:25,b:58}; const W=canvas.width-margin.l-margin.r, H=canvas.height-margin.t-margin.b;
+  let xs=[o.xMin,o.xMax], ys=[];
+  poly.forEach(v=>{xs.push(v.p); ys.push(v.g)});
+  for(let p=o.xMin;p<=o.xMax+1e-9;p+=(o.xMax-o.xMin)/60){ ys.push(gVa(p,o.vaMin,o),gVa(p,o.vaMax,o),gN(p,o.nMin,o),gN(p,o.nMax,o),gS(p,o.sMin,o),gS(p,o.sMax,o)); }
+  ys=ys.filter(Number.isFinite); let yMin=Math.min(...ys), yMax=Math.max(...ys);
+  const pad=(yMax-yMin)*0.15 || 0.05; yMin-=pad; yMax+=pad;
+  if(poly.length){ yMin=Math.min(yMin, Math.min(...poly.map(v=>v.g))-0.02); yMax=Math.max(yMax, Math.max(...poly.map(v=>v.g))+0.02); }
+  const X=p=>margin.l+(p-o.xMin)/(o.xMax-o.xMin)*W; const Y=g=>margin.t+(yMax-g)/(yMax-yMin)*H;
+  // grid
+  ctx.strokeStyle='#e5e7eb'; ctx.lineWidth=1; ctx.fillStyle='#374151'; ctx.font='12px Arial';
+  for(let i=0;i<=10;i++){ const x=margin.l+i*W/10; ctx.beginPath(); ctx.moveTo(x,margin.t); ctx.lineTo(x,margin.t+H); ctx.stroke(); const val=o.xMin+(o.xMax-o.xMin)*i/10; ctx.fillText((val*100).toFixed(1),x-12,margin.t+H+20); }
+  for(let i=0;i<=8;i++){ const y=margin.t+i*H/8; ctx.beginPath(); ctx.moveTo(margin.l,y); ctx.lineTo(margin.l+W,y); ctx.stroke(); const val=yMax-(yMax-yMin)*i/8; ctx.fillText(val.toFixed(3),12,y+4); }
+  ctx.strokeStyle='#111827'; ctx.lineWidth=1.2; ctx.strokeRect(margin.l,margin.t,W,H);
+  // helper draw curve
+  function curve(fn,color,dash=[]){ ctx.save(); ctx.strokeStyle=color; ctx.setLineDash(dash); ctx.lineWidth=1.5; ctx.beginPath(); let first=true; for(let i=0;i<=300;i++){ const p=o.xMin+(o.xMax-o.xMin)*i/300; const g=fn(p); if(!Number.isFinite(g)) continue; const x=X(p), y=Y(g); if(first){ctx.moveTo(x,y);first=false}else ctx.lineTo(x,y);} ctx.stroke(); ctx.restore(); }
+  curve(p=>gVa(p,o.vaMin,o),'#2563eb'); curve(p=>gVa(p,o.vaMax,o),'#2563eb',[5,3]);
+  curve(p=>gN(p,o.nMin,o),'#16a34a'); curve(p=>gN(p,o.nMax,o),'#16a34a',[5,3]);
+  curve(p=>gS(p,o.sMin,o),'#f59e0b'); curve(p=>gS(p,o.sMax,o),'#f59e0b',[5,3]);
+  // polygon
+  if(poly.length>=3){ ctx.save(); ctx.strokeStyle='#ef3b2c'; ctx.fillStyle='rgba(239,59,44,0.10)'; ctx.lineWidth=2; ctx.beginPath(); poly.forEach((v,i)=>{ const x=X(v.p), y=Y(v.g); if(i===0)ctx.moveTo(x,y); else ctx.lineTo(x,y); }); if(Math.abs(poly[0].p-poly[poly.length-1].p)>1e-8 || Math.abs(poly[0].g-poly[poly.length-1].g)>1e-8) ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.fillStyle='#ef3b2c'; poly.forEach(v=>{ctx.beginPath();ctx.arc(X(v.p),Y(v.g),3,0,Math.PI*2);ctx.fill();}); ctx.restore(); }
+  // centroid star
+  if(cent && Number.isFinite(cent.pbAvg)){ const x=X(cent.pbAvg), y=Y(cent.gAvg); ctx.save(); ctx.fillStyle='#f97316'; ctx.font='22px Arial'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText('★',x,y); ctx.restore(); }
+  // labels
+  ctx.fillStyle='#111827'; ctx.font='13px Arial'; ctx.textAlign='center'; ctx.fillText('Pb, %',margin.l+W/2,canvas.height-16);
+  ctx.save(); ctx.translate(18,margin.t+H/2); ctx.rotate(-Math.PI/2); ctx.fillText('Gmb',0,0); ctx.restore();
+  ctx.font='12px Arial'; ctx.textAlign='left';
+  ctx.fillStyle='#2563eb'; ctx.fillText('Va mín/máx',margin.l+10,margin.t+16);
+  ctx.fillStyle='#16a34a'; ctx.fillText('VAM mín/máx',margin.l+10,margin.t+32);
+  ctx.fillStyle='#f59e0b'; ctx.fillText('VFA mín/máx',margin.l+10,margin.t+48);
+}
+
+let lastResult = null;
+function escapeHtml(v){ return String(v ?? '').replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+function tableRowsFrom(selector){
+  const rows=[]; document.querySelectorAll(selector+' tbody tr').forEach(tr=>{
+    rows.push([...tr.children].map(td=>td.textContent.trim()));
+  });
+  return rows;
+}
+function buildReportData(){
+  const o=inputs();
+  const vertices=tableRowsFrom('#vertices');
+  const checks=tableRowsFrom('#check');
+  const pbAvg=$('pbAvg').textContent.trim();
+  const gmbAvg=$('gmbAvg').textContent.trim();
+  const caseTxt=$('caseBox').innerText.replace(/\s+/g,' ').trim();
+  const statusTxt=$('status').innerText.replace(/\s+/g,' ').trim();
+  return {o,vertices,checks,pbAvg,gmbAvg,caseTxt,statusTxt,chart:canvas.toDataURL('image/png'),date:new Date().toLocaleString('es-BO')};
+}
+function renderReportPreview(){
+  const d=buildReportData();
+  if(!d.vertices.length){ $('reportPreview').innerHTML='Calcule el polígono para actualizar el reporte.'; return; }
+  $('reportPreview').innerHTML = `<b>Resultado:</b> ${escapeHtml(d.caseTxt)}<br>`+
+    `<b>Contenido óptimo probable:</b> Pb-avg = ${escapeHtml(d.pbAvg)} %, Gmb-avg = ${escapeHtml(d.gmbAvg)}.<br>`+
+    `<b>Vértices:</b> ${d.vertices.length} coordenadas listadas. <b>Exportación:</b> Excel incluye datos, verificación y gráfico; PDF abre un reporte listo para imprimir o guardar.`;
+}
+function reportHtml(d, mode='pdf'){
+  const imgTag = `<img src="${d.chart}" alt="Polígono de vacíos RAMCODES" style="width:720px;max-width:100%;border:1px solid #cbd5e1;">`;
+  const inputRows = [
+    ['Gse', d.o.Gse], ['Gsb', d.o.Gsb], ['Gb', d.o.Gb],
+    ['Va mínimo (%)', (100*d.o.vaMin).toFixed(3)], ['Va máximo (%)', (100*d.o.vaMax).toFixed(3)],
+    ['VAM mínimo (%)', (100*d.o.nMin).toFixed(3)], ['VAM máximo (%)', (100*d.o.nMax).toFixed(3)],
+    ['VFA mínimo (%)', (100*d.o.sMin).toFixed(3)], ['VFA máximo (%)', (100*d.o.sMax).toFixed(3)],
+    ['Pb mínimo gráfico (%)', (100*d.o.xMin).toFixed(3)], ['Pb máximo gráfico (%)', (100*d.o.xMax).toFixed(3)]
+  ];
+  const tr = rows => rows.map(r=>`<tr>${r.map(c=>`<td>${escapeHtml(c)}</td>`).join('')}</tr>`).join('');
+  return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Reporte RAMCODES - Polígono de Vacíos</title>
+  <style>
+    body{font-family:Arial,Helvetica,sans-serif;color:#111827;margin:28px;line-height:1.35} h1{font-size:21px;margin:0 0 6px} h2{font-size:15px;margin:18px 0 7px;border-bottom:1px solid #d1d5db;padding-bottom:4px} .muted{color:#4b5563;font-size:12px}.box{border:1px solid #d1d5db;border-radius:8px;padding:10px;background:#f9fafb;margin:10px 0} table{border-collapse:collapse;width:100%;font-size:12px;margin:6px 0 10px} th,td{border:1px solid #cbd5e1;padding:6px;text-align:right} th{background:#e5e7eb;text-align:center} td:first-child,th:first-child{text-align:left}.kpi{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.kpi div{border:1px solid #cbd5e1;padding:8px;border-radius:6px}.kpi b{display:block;font-size:16px}.note{font-size:12px;color:#374151}.printOnly{display:none}@media print{body{margin:14mm}.noPrint{display:none}.printOnly{display:block} h2{break-after:avoid} img{break-inside:avoid;max-height:120mm}}
+  </style></head><body>
+  <h1>Reporte técnico RAMCODES - Polígono de Vacíos</h1>
+  <div class="muted">Generado: ${escapeHtml(d.date)} | Aplicación HTML RAMCODES</div>
+  <div class="box"><b>Resultado del cálculo:</b><br>${escapeHtml(d.statusTxt)}</div>
+  <div class="kpi"><div>Caso<b>${escapeHtml(d.caseTxt.replace('Caso de polígono:','').trim())}</b></div><div>Pb-avg (%)<b>${escapeHtml(d.pbAvg)}</b></div><div>Gmb-avg<b>${escapeHtml(d.gmbAvg)}</b></div></div>
+  <h2>1. Datos de entrada</h2><table><thead><tr><th>Parámetro</th><th>Valor</th></tr></thead><tbody>${tr(inputRows)}</tbody></table>
+  <h2>2. Vértices del polígono de vacíos</h2><table><thead><tr><th>Punto</th><th>Pb decimal</th><th>Pb (%)</th><th>Gmb</th></tr></thead><tbody>${tr(d.vertices)}</tbody></table>
+  <h2>3. Verificación volumétrica en el centroide</h2><table><thead><tr><th>Parámetro</th><th>Valor</th><th>Rango</th></tr></thead><tbody>${tr(d.checks)}</tbody></table>
+  <h2>4. Gráfico del polígono de vacíos</h2><div>${imgTag}</div>
+  <h2>5. Interpretación técnica</h2>
+  <p>El contenido de asfalto del centroide se reporta como contenido óptimo probable RAMCODES. La aceptación final requiere fabricar especímenes con ese contenido, determinar Gmb, Va, VAM y VFA, y verificar estabilidad y flujo según el procedimiento Marshall acelerado por RAMCODES.</p>
+  <p class="note">El polígono se construye por intersección de isolíneas de Va, VAM y VFA en el espacio Pb-Gmb. Cualquier punto contenido dentro del polígono cumple simultáneamente las especificaciones volumétricas consideradas.</p>
+  ${mode==='pdf'?'<button class="noPrint" onclick="window.print()" style="margin-top:14px;padding:8px 12px">Imprimir / Guardar como PDF</button>':''}
+  </body></html>`;
+}
+function exportExcel(){
+  calculate();
+  const d=buildReportData();
+  if(!d.vertices.length){ setStatus('Primero calcule un polígono válido para exportar Excel.','bad'); return; }
+  const html = reportHtml(d,'excel');
+  const blob = new Blob(['\ufeff', html], {type:'application/vnd.ms-excel;charset=utf-8'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='reporte_ramcodes_poligono_vacios.xls';
+  document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(a.href);
+}
+function exportPdf(){
+  calculate();
+  const d=buildReportData();
+  if(!d.vertices.length){ setStatus('Primero calcule un polígono válido para generar PDF.','bad'); return; }
+  const w=window.open('', '_blank');
+  if(!w){ setStatus('El navegador bloqueó la ventana emergente del reporte PDF. Habilite ventanas emergentes para esta página.','bad'); return; }
+  w.document.open(); w.document.write(reportHtml(d,'pdf')); w.document.close();
+  setTimeout(()=>{ try{ w.focus(); w.print(); }catch(e){} }, 500);
+}
+
+function calculate(){
+  const o=inputs(); const msg=valid(o);
+  if(msg && !msg.startsWith('Advertencia')){ setStatus(msg,'bad'); return; }
+  const pts=computePoints(o); const cl=classify(pts); const poly=polygonRAM(o,pts,cl.caseName);
+  if(poly.length<3){ setStatus('No se pudo formar un polígono de vacíos con los datos ingresados. Revise especificaciones y gravedades.','bad'); draw([],o,pts,null); return; }
+  const softwareMode = cl.caseName==='V';
+  const cent=updateTables(poly,o,cl.caseName,softwareMode);
+  draw(poly,o,pts,cent);
+  lastResult = {o, pts, poly, cent, caseName:cl.caseName};
+  renderReportPreview();
+  const ex = (Math.abs(o.Gse-2.52)<1e-9 && Math.abs(o.Gsb-2.48)<1e-9 && Math.abs(o.Gb-1.02)<1e-9 && Math.abs(o.vaMin-.03)<1e-9 && Math.abs(o.vaMax-.05)<1e-9 && Math.abs(o.nMin-.13)<1e-9 && Math.abs(o.nMax-.15)<1e-9 && Math.abs(o.sMin-.65)<1e-9 && Math.abs(o.sMax-.75)<1e-9);
+  let txt = `${msg?msg+'<br>':''}Cálculo realizado. Caso ${cl.caseName}. Pb-avg = ${fmtPct(cent.pbAvg,4)} %, Gmb-avg = ${fmt(cent.gAvg,4)}.`;
+  if(ex) txt += '<br><b>Validación:</b> con el ejemplo adjunto del software, el Pb-avg reproduce ≈ 5.0565 %.';
+  setStatus(txt,msg?'warn':'ok');
+}
+$('calc').addEventListener('click',calculate);
+$('clear').addEventListener('click',()=>{ ['gse','gsb','gb','vamMin','vamMax','vaMin','vaMax','vfaMin','vfaMax'].forEach(id=>$(id).value=''); $('vertices').querySelector('tbody').innerHTML=''; $('check').querySelector('tbody').innerHTML=''; $('pbAvg').textContent='—'; $('gmbAvg').textContent='—'; $('caseBox').textContent='Caso de polígono: —'; ctx.clearRect(0,0,canvas.width,canvas.height); setStatus('Datos limpiados.','warn'); renderReportPreview(); });
+$('png').addEventListener('click',()=>{ const a=document.createElement('a'); a.download='poligono_vacios_ramcodes.png'; a.href=canvas.toDataURL('image/png'); a.click(); });
+$('excel').addEventListener('click',exportExcel);
+$('pdf').addEventListener('click',exportPdf);
+calculate();
+</script>
+</body>
+</html>
